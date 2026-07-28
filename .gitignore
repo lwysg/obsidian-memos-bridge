@@ -1,0 +1,11 @@
+node_modules/
+*.log
+main.js
+*.js.map
+data.json
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp

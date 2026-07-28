@@ -1,0 +1,25 @@
+{
+	"name": "obsidian-memos-bridge",
+	"version": "0.1.0",
+	"description": "Two-way sync between Obsidian and a self-hosted usememos instance.",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"test": "tsx test/smoke.ts",
+		"version": "node version-bump.mjs && git add manifest.json versions.json"
+	},
+	"keywords": ["obsidian", "obsidian-plugin", "memos", "usememos", "sync"],
+	"author": "wenyi",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^20.11.0",
+		"builtin-modules": "3.3.0",
+		"esbuild": "0.20.0",
+		"obsidian": "latest",
+		"tslib": "2.4.0",
+		"tsx": "^4.7.0",
+		"typescript": "5.3.3"
+	},
+	"dependencies": {}
+}

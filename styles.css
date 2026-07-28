@@ -1,0 +1,41 @@
+/* Memos Bridge — minimal styling; UI is mostly Obsidian-native. */
+
+.memos-bridge-status {
+	padding: 8px;
+	border-radius: 6px;
+	background: var(--background-secondary);
+	font-size: var(--font-smallest);
+}
+
+.memos-bridge-status code {
+	font-family: var(--font-monospace);
+}
+
+.memos-bridge-card {
+	margin: 6px 8px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.memos-bridge-card:hover {
+	background: var(--background-secondary-alt);
+}
+
+.memos-bridge-card-time {
+	font-size: var(--font-smallest);
+	color: var(--text-muted);
+}
+
+.memos-bridge-card-content {
+	margin-top: 4px;
+	font-size: var(--font-small);
+	white-space: pre-wrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: -webkit-box;
+	-webkit-line-clamp: 4;
+	-webkit-box-orient: vertical;
+}
