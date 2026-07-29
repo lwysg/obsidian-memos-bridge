@@ -20,15 +20,15 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 
 		containerEl.createEl("h2", { text: "Memos Bridge" });
 		containerEl.createEl("p", {
-			text: "Two-way sync between Obsidian and a usememos instance.",
+			text: "Obsidian 与 Memos 之间的双向同步插件。",
 			attr: { style: "color: var(--text-muted)" },
 		});
 
-		containerEl.createEl("h3", { text: "Server" });
+		containerEl.createEl("h3", { text: "服务器" });
 
 		new Setting(containerEl)
-			.setName("Memos API URL")
-			.setDesc("e.g. https://memos.example.com (no trailing slash, no /api/v1)")
+			.setName("Memos API 地址")
+			.setDesc("例如 https://memos.example.com（不加尾部斜杠，不要加 /api/v1）")
 			.addText((t) => {
 				t.setPlaceholder(DEFAULT_SETTINGS.memosAPIURL);
 				t.setValue(this.plugin.settings.memosAPIURL);
@@ -39,8 +39,8 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("Access token")
-			.setDesc("PAT from Settings → My Access Tokens (recommended) or short-lived token from signin.")
+			.setName("访问令牌")
+			.setDesc("在 Memos 网页设置 → 我的访问令牌 中生成（推荐 PAT），或使用登入获取的短期令牌。")
 			.addText((t) => {
 				t.inputEl.type = "password";
 				t.setPlaceholder("memos_pat_…");
@@ -52,26 +52,26 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("Test connection")
-			.setDesc("Verify URL + token by calling /api/v1/auth/me.")
+			.setName("测试连接")
+			.setDesc("通过调用 /api/v1/auth/me 验证地址和令牌是否正确。")
 			.addButton((b) => {
-				b.setButtonText("Test");
+				b.setButtonText("测试");
 				b.setWarning();
 				b.onClick(async () => {
 					try {
 						const u = await this.plugin.client.me();
-						new ObsidianNotice(`✓ Connected as ${u.username || u.name}`);
+						new ObsidianNotice(`✓ 已连接，用户：${u.username || u.name}`);
 					} catch (e) {
 						new ObsidianNotice(`✗ ${(e as Error).message}`, 8000);
 					}
 				});
 			});
 
-		containerEl.createEl("h3", { text: "Folders & sync" });
+		containerEl.createEl("h3", { text: "同步设置" });
 
 		new Setting(containerEl)
-			.setName("Sync folder")
-			.setDesc("Vault folder where memos .md files live.")
+			.setName("同步文件夹")
+			.setDesc("备忘录 .md 文件存放的 Vault 文件夹。")
 			.addText((t) => {
 				t.setValue(this.plugin.settings.syncFolder);
 				t.onChange(async (v) => {
@@ -81,8 +81,8 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("Attachment folder")
-			.setDesc("Vault folder for downloaded memo attachments.")
+			.setName("附件文件夹")
+			.setDesc("从 Memos 下载的附件存放的 Vault 文件夹。")
 			.addText((t) => {
 				t.setValue(this.plugin.settings.attachmentFolder);
 				t.onChange(async (v) => {
@@ -92,8 +92,8 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("Sync interval (seconds)")
-			.setDesc("Background sync cadence. 0 disables.")
+			.setName("同步间隔（秒）")
+			.setDesc("后台自动同步的时间间隔。设为 0 则禁用。")
 			.addText((t) => {
 				t.inputEl.type = "number";
 				t.setValue(String(this.plugin.settings.syncIntervalSeconds));
@@ -108,7 +108,7 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("Sync on startup")
+			.setName("启动时自动同步")
 			.addToggle((t) => {
 				t.setValue(this.plugin.settings.syncOnStartup);
 				t.onChange(async (v) => {
@@ -117,12 +117,12 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 				});
 			});
 
-		containerEl.createEl("h3", { text: "Defaults" });
+		containerEl.createEl("h3", { text: "默认值" });
 
 		new Setting(containerEl)
-			.setName("Default visibility")
+			.setName("默认可见性")
 			.addDropdown((d) => {
-				d.addOptions({ PRIVATE: "PRIVATE", PROTECTED: "PROTECTED", PUBLIC: "PUBLIC" });
+				d.addOptions({ PRIVATE: "私有", PROTECTED: "受保护", PUBLIC: "公开" });
 				d.setValue(this.plugin.settings.defaultVisibility);
 				d.onChange(async (v) => {
 					this.plugin.settings.defaultVisibility = v as any;
@@ -131,13 +131,13 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("Conflict strategy")
-			.setDesc("When both local and remote changed since last sync.")
+			.setName("冲突处理策略")
+			.setDesc("本地和远程都发生过修改时的处理方式。")
 			.addDropdown((d) => {
 				d.addOptions({
-					remote_wins: "Remote wins (default, safe)",
-					local_wins: "Local wins (force push)",
-					manual: "Manual (leave both files, log conflict)",
+					remote_wins: "远程优先（默认，安全）",
+					local_wins: "本地优先（强制推送）",
+					manual: "手动处理（保留两侧文件，记录冲突）",
 				});
 				d.setValue(this.plugin.settings.conflictStrategy);
 				d.onChange(async (v) => {
@@ -147,8 +147,8 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("Delete local when remote deletes")
-			.setDesc("DANGEROUS: physical delete of local .md if remote deletes the memo.")
+			.setName("远程删除时同步删除本地文件")
+			.setDesc("危险：远程删除备忘录时，会物理删除本地 .md 文件。")
 			.addToggle((t) => {
 				t.setValue(this.plugin.settings.deleteLocalOnRemoteDelete);
 				t.onChange(async (v) => {
@@ -159,4 +159,4 @@ export class MemosBridgeSettingTab extends PluginSettingTab {
 	}
 }
 
-log.debug("settings-tab module loaded");
+log.debug("settings-tab 模块已加载");

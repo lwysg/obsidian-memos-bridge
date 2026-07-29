@@ -25,32 +25,32 @@ export default class MemosBridgePlugin extends Plugin {
 
 		this.addCommand({
 			id: "sync-now",
-			name: "Sync now",
+			name: "立即同步",
 			callback: () => void this.sync({ force: false, source: "manual" }),
 		});
 		this.addCommand({
 			id: "force-pull",
-			name: "Force pull all from remote",
+			name: "强制拉取全部远程备忘录",
 			callback: () => void this.sync({ force: true, direction: "pull", source: "manual" }),
 		});
 		this.addCommand({
 			id: "force-push",
-			name: "Force push all local changes",
+			name: "强制推送全部本地修改",
 			callback: () => void this.sync({ force: true, direction: "push", source: "manual" }),
 		});
 		this.addCommand({
 			id: "quick-capture",
-			name: "Quick capture",
+			name: "快速录入",
 			callback: () => void this.quickCapture(),
 		});
 		this.addCommand({
 			id: "open-view",
-			name: "Open Memos view",
+			name: "打开备忘录侧边栏",
 			callback: () => void this.activateMemosView(),
 		});
 		this.addCommand({
 			id: "archive-current",
-			name: "Archive current memo",
+			name: "归档当前备忘录",
 			checkCallback: (checking) => {
 				const f = this.app.workspace.getActiveFile();
 				const isMemos = !!f && f.path.startsWith(this.settings.syncFolder);
@@ -60,7 +60,7 @@ export default class MemosBridgePlugin extends Plugin {
 			},
 		});
 
-		this.addRibbonIcon("refresh-cw", "Memos Bridge: sync now", () =>
+		this.addRibbonIcon("refresh-cw", "Memos Bridge: 立即同步", () =>
 			void this.sync({ force: false, source: "ribbon" }),
 		);
 
@@ -75,7 +75,7 @@ export default class MemosBridgePlugin extends Plugin {
 			setTimeout(() => void this.sync({ force: false, source: "startup" }), 1500);
 		}
 
-		log.info("memos-bridge loaded");
+		log.info("memos-bridge 已加载");
 	}
 
 	onunload(): void {
@@ -120,23 +120,23 @@ export default class MemosBridgePlugin extends Plugin {
 		source?: string;
 	} = {}): Promise<void> {
 		if (this.syncRunning) {
-			log.debug("sync already running, skipping");
+			log.debug("同步已在运行中，跳过");
 			return;
 		}
 		if (!this.settings.memosAPIToken) {
-			new Notice("Memos Bridge: please set your access token in Settings.");
+			new Notice("Memos Bridge：请先在设置中填入访问令牌");
 			return;
 		}
 		this.syncRunning = true;
 		try {
-			new Notice(`Memos Bridge: syncing (${opts.source || "manual"})…`);
+			new Notice(`Memos Bridge：正在同步…`);
 			const engine = new SyncEngine(this.app, this.client, this.settings.syncFolder);
 			const { outcomes, stats } = await engine.sync();
 			this.reportStats(stats);
-			log.info(`sync done: ${JSON.stringify(stats)}`);
+			log.info(`同步完成: ${JSON.stringify(stats)}`);
 		} catch (e) {
-			new Notice(`Memos Bridge sync failed: ${(e as Error).message}`, 8000);
-			log.error("sync failed", e);
+			new Notice(`Memos Bridge 同步失败: ${(e as Error).message}`, 8000);
+			log.error("同步失败", e);
 		} finally {
 			this.syncRunning = false;
 		}
@@ -144,20 +144,20 @@ export default class MemosBridgePlugin extends Plugin {
 
 	private reportStats(stats: { pulled: number; pushed: number; archived: number; deleted: number; conflicts: number; errors: number }): void {
 		const parts: string[] = [];
-		if (stats.pulled) parts.push(`↓${stats.pulled} pulled`);
-		if (stats.pushed) parts.push(`↑${stats.pushed} pushed`);
-		if (stats.archived) parts.push(`${stats.archived} archived`);
-		if (stats.deleted) parts.push(`${stats.deleted} deleted`);
-		if (stats.conflicts) parts.push(`!${stats.conflicts} conflicts`);
-		if (stats.errors) parts.push(`✗${stats.errors} errors`);
-		const msg = parts.length ? `Memos Bridge: ${parts.join(", ")}` : "Memos Bridge: nothing to do";
+		if (stats.pulled) parts.push(`↓${stats.pulled} 条已拉取`);
+		if (stats.pushed) parts.push(`↑${stats.pushed} 条已推送`);
+		if (stats.archived) parts.push(`${stats.archived} 条已归档`);
+		if (stats.deleted) parts.push(`${stats.deleted} 条已删除`);
+		if (stats.conflicts) parts.push(`!${stats.conflicts} 处冲突`);
+		if (stats.errors) parts.push(`✗${stats.errors} 个错误`);
+		const msg = parts.length ? `Memos Bridge：${parts.join("，")}` : "Memos Bridge：无需同步";
 		new Notice(msg, 4000);
 	}
 
 	private async quickCapture(): Promise<void> {
 		const { MarkdownView } = await import("obsidian");
 		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-		const text = window.prompt("New memo (memos bridge)", "");
+		const text = window.prompt("快速录入备忘录", "");
 		if (!text) return;
 		try {
 			const created = await this.client.createMemo({
@@ -184,12 +184,12 @@ export default class MemosBridgePlugin extends Plugin {
 				}),
 			);
 			this.watcher.suppress(local);
-			new Notice(`Memos Bridge: created ${created.name}`, 3000);
+			new Notice(`Memos Bridge：已创建 ${created.name}`, 3000);
 			if (view) {
 				await view.leaf.openFile(local);
 			}
 		} catch (e) {
-			new Notice(`Memos Bridge: create failed: ${(e as Error).message}`, 8000);
+			new Notice(`Memos Bridge：创建失败: ${(e as Error).message}`, 8000);
 		}
 	}
 
@@ -201,7 +201,7 @@ export default class MemosBridgePlugin extends Plugin {
 		}
 		const leaf = this.app.workspace.getRightLeaf(false);
 		if (!leaf) {
-			new Notice("Memos Bridge: cannot create side panel leaf");
+			new Notice("Memos Bridge：无法创建侧边栏");
 			return;
 		}
 		await leaf.setViewState({ type: VIEW_TYPE_MEMOS, active: true });
@@ -213,14 +213,14 @@ export default class MemosBridgePlugin extends Plugin {
 			const content = await this.app.vault.cachedRead(file);
 			const local = parseLocalFile(file, content);
 			if (!local) {
-				new Notice("Not a memos-bridge managed file");
+				new Notice("这不是 Memos Bridge 管理的文件");
 				return;
 			}
 			await this.client.archiveMemo(local.name, true);
-			new Notice(`Memos Bridge: archived ${local.name}`);
+			new Notice(`Memos Bridge：已归档 ${local.name}`);
 			await this.sync({ source: "archive" });
 		} catch (e) {
-			new Notice(`Memos Bridge: archive failed: ${(e as Error).message}`, 8000);
+			new Notice(`Memos Bridge：归档失败: ${(e as Error).message}`, 8000);
 		}
 	}
 }

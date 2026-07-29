@@ -3,7 +3,7 @@
 	"name": "Memos Bridge",
 	"version": "0.1.0",
 	"minAppVersion": "1.4.0",
-	"description": "Two-way sync between Obsidian and a self-hosted usememos instance. Each memo becomes an editable .md file in your vault.",
+	"description": "双向同步 Obsidian 与自托管 usememos 服务器，每条备忘录在 Vault 中变成一个可编辑的 .md 文件。",
 	"author": "wenyi",
 	"authorUrl": "https://github.com/lwysg",
 	"isDesktopOnly": false
