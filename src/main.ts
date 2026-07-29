@@ -131,6 +131,7 @@ export default class MemosBridgePlugin extends Plugin {
 		try {
 			new Notice(`Memos Bridge：正在同步…`);
 			const engine = new SyncEngine(this.app, this.client, this.settings.syncFolder);
+			engine.setSuppress((file: TFile) => this.watcher.suppress(file));
 			const { outcomes, stats } = await engine.sync();
 			this.reportStats(stats);
 			log.info(`同步完成: ${JSON.stringify(stats)}`);

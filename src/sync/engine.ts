@@ -45,16 +45,29 @@ export interface SyncStats {
  *      updated since localChange was set, treat as conflict (remote wins, backup local)
  *    - both, local_change false → if remote content != local content, pull (remote wins)
  * 4. Remote-only ARCHIVED memos still get pulled (so user can see them).
+ *
+ * IMPORTANT: Every time this engine writes a local file (pull, push, archive,
+ * conflict resolution), it calls `suppress(file)` FIRST so that the VaultWatcher
+ * does NOT re-flag `local_change: true` on the file it just wrote. Without this,
+ * the next sync would see `local_change === true` and push the same content again
+ * forever.
  */
 export class SyncEngine {
 	private app: App;
 	private client: MemosClient;
 	private syncFolder: string;
+	// Hook to mark a file as "system-written" so the VaultWatcher skips it.
+	private suppress: ((file: TFile) => void) | undefined;
 
 	constructor(app: App, client: MemosClient, syncFolder: string) {
 		this.app = app;
 		this.client = client;
 		this.syncFolder = syncFolder;
+	}
+
+	/** Wire the VaultWatcher's suppress so engine writes don't re-flag files. */
+	setSuppress(suppress: (file: TFile) => void) {
+		this.suppress = suppress;
 	}
 
 	async sync(): Promise<{ outcomes: SyncOutcome[]; stats: SyncStats }> {
@@ -162,6 +175,7 @@ export class SyncEngine {
 			local.state = "ARCHIVED";
 			local.localChange = false;
 			local.syncedAt = new Date().toISOString();
+			this.suppress?.(local.file);
 			await this.app.vault.modify(local.file, buildFileContent(local));
 			return { kind: "archive", name: local.name, file: local.file };
 		}
@@ -193,6 +207,7 @@ export class SyncEngine {
 					newLocal.name,
 					buildFileContent(newLocal),
 				);
+				this.suppress?.(newFile);
 				return { kind: "conflict_remote_wins", name: local.name, file: newFile, backupPath };
 			}
 			// No conflict — push
@@ -221,6 +236,7 @@ export class SyncEngine {
 			remote.name,
 			buildFileContentFromRemote(remote),
 		);
+		this.suppress?.(file);
 		return { kind: "pull", name: remote.name, file };
 	}
 
@@ -251,12 +267,14 @@ export class SyncEngine {
 		// Overwrite content with the canonical content (including server-set timestamps)
 		const newFile = this.app.vault.getAbstractFileByPath(expectedPath);
 		if (newFile instanceof TFile) {
+			this.suppress?.(newFile);
 			await this.app.vault.modify(newFile, content);
 			return { kind: "push_create", name: newLocal.name, file: newFile };
 		}
 		// Fallback: file vanished mid-flight; create it
-		const created2 = await this.app.vault.create(expectedPath, content);
-		return { kind: "push_create", name: newLocal.name, file: created2 };
+		const newCreated = await this.app.vault.create(expectedPath, content);
+		this.suppress?.(newCreated);
+		return { kind: "push_create", name: newLocal.name, file: newCreated };
 	}
 
 	private async pushUpdate(local: LocalMemo): Promise<SyncOutcome> {
@@ -271,6 +289,7 @@ export class SyncEngine {
 			localChange: false,
 			syncedAt: new Date().toISOString(),
 		};
+		this.suppress?.(local.file);
 		await this.app.vault.modify(local.file, buildFileContent(newLocal));
 		return { kind: "push_update", name: newLocal.name, file: local.file };
 	}
